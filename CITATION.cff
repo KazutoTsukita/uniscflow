@@ -1,0 +1,63 @@
+cff-version: 1.2.0
+message: "Please cite the UniScFlow preprint (DOI 10.64898/2026.12.16.774425) and report the software version and Git commit used."
+title: "UniScFlow: one-command reprocessing of public single-cell and single-nucleus RNA-seq data from raw reads"
+type: software
+authors:
+  - family-names: Tsukita
+    given-names: Kazuto
+    affiliation: "Kyoto University; Teikyo University"
+    orcid: "https://orcid.org/0000-0002-6878-2155"
+  - family-names: Kikuya
+    given-names: Akihiro
+    affiliation: "Kyoto University"
+  - family-names: Taguchi
+    given-names: Tomoyuki
+    affiliation: "Kyoto University"
+  - family-names: Yamakado
+    given-names: Hodaka
+    affiliation: "Kyoto University"
+  - family-names: Matsumoto
+    given-names: Riki
+    affiliation: "Kyoto University"
+version: 1.0.0
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24828961"
+    description: "Reserved DOI for the UniScFlow software archive on Zenodo."
+license: BSD-3-Clause
+url: "https://github.com/KazutoTsukita/uniscflow"
+repository-code: "https://github.com/KazutoTsukita/uniscflow"
+keywords:
+  - single-cell RNA sequencing
+  - single-nucleus RNA sequencing
+  - public data reuse
+  - workflow
+  - STARsolo
+  - reproducibility
+preferred-citation:
+  type: article
+  status: preprint
+  title: "UniScFlow interprets raw reads to enable ambient-RNA-corrected cross-study atlases from public single-cell RNA-seq"
+  authors:
+    - family-names: Tsukita
+      given-names: Kazuto
+      orcid: "https://orcid.org/0000-0002-6878-2155"
+    - family-names: Kikuya
+      given-names: Akihiro
+    - family-names: Taguchi
+      given-names: Tomoyuki
+    - family-names: Kimura
+      given-names: Kimitoshi
+    - family-names: Maki
+      given-names: Takakuni
+    - family-names: Yamakado
+      given-names: Hodaka
+    - family-names: Takahashi
+      given-names: Ryosuke
+    - family-names: Matsumoto
+      given-names: Riki
+  journal: bioRxiv
+  year: 2026
+  month: 12
+  doi: "10.64898/2026.12.16.774425"
+  url: "https://www.biorxiv.org/content/10.64898/2026.12.16.774425v1"

@@ -1,0 +1,40 @@
+{
+  "name": "ramda_seq",
+  "display_name": "RamDA-seq",
+  "family": "plate_full_length",
+  "description": "RamDA-seq full-length single-cell RNA-seq. Public submissions can be plate-like and require sample/well review before automatic biological-sample grouping.",
+  "cell_barcode_read": "none",
+  "umi_read": "none",
+  "cell_identity": "sample_or_manifest",
+  "whitelist_policy": "none",
+  "supported_targets": [
+    "manual_review",
+    "star_featurecounts"
+  ],
+  "default_target": "manual_review",
+  "requires_manifest_review": true,
+  "notes": "UniScFlow recognizes RamDA-seq and routes it to download plus recognized stop. Once each GSM is confirmed as one cell, rerun with --force-platform smartseq2 (one cell per run: also a --sample-map-tsv listing every selected GSM, with cell_unit=run).",
+  "external_targets": [
+    "custom"
+  ],
+  "halt_guidance": {
+    "blocker": "RamDA-seq public deposits are commonly plate/well organized and require explicit cell/well grouping, read-layout, and strandedness review before count generation.",
+    "required_inputs": [
+      "Cell/well-to-sample manifest",
+      "Confirmed paired/single-end layout, strandedness, and RamDA-seq protocol variant"
+    ],
+    "next_steps": [
+      "Recover the plate/well map and establish whether each GSM/run represents a cell or a biological sample.",
+      "Confirm read pairing and strandedness from methods and representative FASTQs.",
+      "If each GSM is one cell, rerun with --force-platform smartseq2 --mode all: UniScFlow then maps each cell with STAR + featureCounts (unstranded counting) and writes one column per GSM, its runs combined (if each run is one cell, also give a --sample-map-tsv that lists every selected GSM, with cell_unit=run for those GSMs, as described under Sample Map TSV in the README; that route maps with STARsolo SmartSeq, one matrix per sample_id); verify the expected cell/well columns and genomic coverage."
+    ],
+    "recommended_workflows": [
+      {
+        "name": "UniScFlow Smart-seq2 route (--force-platform smartseq2)",
+        "role": "Full-length RamDA-seq with one cell per GSM (or per run declared with cell_unit=run), after well-map and strandedness review"
+      }
+    ],
+    "resume_mode": "manual_review_then_uniscflow",
+    "resume": "After confirming one cell per GSM, rerun with --force-platform smartseq2 --mode all (one cell per run: also a --sample-map-tsv listing every selected GSM, with cell_unit=run); the forced run clears this halt."
+  }
+}

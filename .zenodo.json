@@ -1,0 +1,46 @@
+{
+  "title": "UniScFlow: one-command reprocessing of public single-cell and single-nucleus RNA-seq data from raw reads",
+  "description": "UniScFlow reprocesses public single-cell and single-nucleus RNA-seq data from raw reads. Given an NCBI BioProject (PRJNA) or GEO Series (GSE) accession and a reference, it retrieves the raw reads from SRA and ENA, determines from the reads themselves which file carries the cell barcode, the UMI and the cDNA, and maps them to raw and filtered count matrices with STARsolo, or STAR and featureCounts. When a deposit cannot be mapped automatically, it stops and names the next step instead of producing a matrix.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "bsd-3-clause",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Tsukita, Kazuto",
+      "affiliation": "Kyoto University; Teikyo University",
+      "orcid": "0000-0002-6878-2155"
+    },
+    {
+      "name": "Kikuya, Akihiro",
+      "affiliation": "Kyoto University"
+    },
+    {
+      "name": "Taguchi, Tomoyuki",
+      "affiliation": "Kyoto University"
+    },
+    {
+      "name": "Yamakado, Hodaka",
+      "affiliation": "Kyoto University"
+    },
+    {
+      "name": "Matsumoto, Riki",
+      "affiliation": "Kyoto University"
+    }
+  ],
+  "keywords": [
+    "single-cell RNA sequencing",
+    "single-nucleus RNA sequencing",
+    "public data reuse",
+    "workflow",
+    "STARsolo",
+    "reproducibility"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://doi.org/10.64898/2026.12.16.774425",
+      "relation": "isDescribedBy",
+      "resource_type": "publication-preprint"
+    }
+  ]
+}

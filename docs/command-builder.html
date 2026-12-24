@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UniScFlow command builder</title>
+<style>
+:root{--ink:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--accent:#0969da;--warn:#9a6700;--bg:#ffffff}
+@media (prefers-color-scheme: dark){:root{--ink:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--accent:#4493f8;--warn:#d29922;--bg:#0d1117}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6em;margin:0 0 4px}
+h2{font-size:1.15em;margin:28px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+p.lead{color:var(--muted);margin:0 0 16px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+.hint{font-weight:400;color:var(--muted);font-size:13px}
+input[type=text],input[type=number],textarea,select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+textarea{min-height:44px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
+.check{display:flex;gap:8px;align-items:center;font-weight:400;margin:10px 0 4px}
+.check input{margin:0}
+button{padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink);font:inherit;cursor:pointer}
+button:hover{border-color:var(--accent)}
+pre{position:relative;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:6px 0 4px}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:2px 8px}
+.step{margin-top:18px}
+.step h3{font-size:1em;margin:0}
+.step p{margin:2px 0 4px;color:var(--muted);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.note{border-left:3px solid var(--warn);padding:6px 12px;background:var(--soft);color:var(--ink);font-size:13px;margin:12px 0}
+.err{color:#cf222e}
+#lookupOut{margin-top:8px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:13px}
+dt{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+dd{margin:0;color:var(--muted)}
+footer{color:var(--muted);font-size:12px;margin-top:32px;border-top:1px solid var(--line);padding-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>UniScFlow command builder</h1>
+<p class="lead">Enter a public accession and your paths; this page writes the commands to run UniScFlow 1.0.0. Nothing runs in the browser. UniScFlow itself decides the platform, the read roles and the endpoint from the reads.</p>
+
+<h2>1. Accession</h2>
+<label for="ids">NCBI BioProject (PRJNA) or GEO Series (GSE) <span class="hint">(one or more, separated by spaces or commas; e.g. PRJNA825585 or GSE200642; PRJNA may be omitted)</span></label>
+<input type="text" id="ids" value="PRJNA825585" autocomplete="off">
+<label for="alias">GEO Samples to include <span class="hint">(optional; comma-separated GSM accessions; empty = every sample of the project)</span></label>
+<input type="text" id="alias" value="" autocomplete="off">
+<div class="check"><button id="lookup" type="button">Look up the deposit in ENA</button><span class="hint">optional: lists the samples, runs, organism and deposited volume</span></div>
+<div id="lookupOut"></div>
+
+<h2>2. Reference</h2>
+<div class="row">
+<div><label for="species">Organism</label>
+<select id="species"><option value="mouse">Mouse</option><option value="human">Human</option><option value="other">Other</option></select></div>
+<div><label for="star">STAR index</label><input type="text" id="star" value="/path/to/star-mm10-2020-A"></div>
+<div><label for="gtf">Gene annotation (GTF) used to build the index</label><input type="text" id="gtf" value="/path/to/refdata-gex-mm10-2020-A/genes/genes.gtf"></div>
+</div>
+<div class="check"><input type="checkbox" id="build"><label for="build" style="margin:0;font-weight:400">I still need to build the STAR index</label></div>
+<div id="buildBox" style="display:none"><label for="fasta">Genome FASTA</label><input type="text" id="fasta" value="/path/to/refdata-gex-mm10-2020-A/fasta/genome.fa"></div>
+
+<h2>3. 10x Genomics resources</h2>
+<div class="check"><input type="checkbox" id="tenx" checked><label for="tenx" style="margin:0;font-weight:400">Use Cell Ranger chemistry definitions and barcode lists (recommended for 10x data; not redistributed with UniScFlow)</label></div>
+<div id="tenxBox" class="row">
+<div><label for="chem">chemistry_defs.json</label><input type="text" id="chem" value="/path/to/cellranger/chemistry_defs.json"></div>
+<div><label for="bcdir">Barcodes directory</label><input type="text" id="bcdir" value="/path/to/cellranger/barcodes"></div>
+</div>
+
+<h2>4. Where and how to run</h2>
+<div class="row">
+<div><label for="env">Run with</label><select id="env"><option value="local">Local conda environment</option><option value="docker">Docker image</option></select></div>
+<div><label for="work">Work directory</label><input type="text" id="work" value="work"></div>
+<div><label for="threads">Threads per mapper</label><input type="number" id="threads" value="16" min="1"></div>
+<div><label for="dl">Download and conversion parallelism <span class="hint">(--parallel, --max-workers)</span></label><input type="number" id="dl" value="6" min="1"></div>
+<div><label for="mp">Mappers in parallel</label><input type="number" id="mp" value="1" min="1"></div>
+</div>
+<div class="check"><input type="checkbox" id="web" checked><label for="web" style="margin:0;font-weight:400">Write HTML web summaries (<code>--write-web-summary</code>)</label></div>
+
+<h2>5. Commands</h2>
+<div id="out"></div>
+
+<h2>What the options do</h2>
+<dl>
+<dt>--ids</dt><dd>The NCBI BioProject (PRJNA) or GEO Series (GSE) to process; the reads are retrieved from SRA/ENA.</dd>
+<dt>--sample-alias</dt><dd>Restricts the run to the listed GEO Samples; a reviewed subset is a good first run.</dd>
+<dt>--platform auto</dt><dd>UniScFlow infers the platform by reconciling the repository records with the reads.</dd>
+<dt>--filereport-dir … --mapper-output-dir</dt><dd>Metadata, download scripts, temporary SRA files, raw reads and mapper outputs. Keep the same directories when you resume a run.</dd>
+<dt>--star-index, --genes-gtf</dt><dd>The STAR index and the GTF it was built with.</dd>
+<dt>--cellranger-chemistry-defs, --cellranger-barcodes-dir</dt><dd>Let UniScFlow choose the 10x chemistry and barcode list of each sample and check its read roles.</dd>
+<dt>--threads, --run-mapper-parallel</dt><dd>Threads of each mapper, and mapper scripts run at the same time.</dd>
+<dt>--parallel, --max-workers</dt><dd>SRA archives downloaded at the same time and threads for conversion and compression; runs converted at the same time.</dd>
+<dt>--write-web-summary</dt><dd>HTML summaries of the mapping of each sample.</dd>
+</dl>
+
+<div class="note">The deposited volume is what the archives hold. During a run UniScFlow also keeps SRA files, expanded FASTQ files and mapper outputs, so the work directory needs several times that space. A zero exit can mean count matrices, a recognized stop that names the next step, or an out-of-scope deposit; see “Interpret the Result” in the README.</div>
+
+<footer>UniScFlow 1.0.0 · This page only writes commands; the look-up reads public ENA and NCBI records from your browser.</footer>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const DEFAULTS = {
+  mouse: {star: "/path/to/star-mm10-2020-A", gtf: "/path/to/refdata-gex-mm10-2020-A/genes/genes.gtf",
+          fasta: "/path/to/refdata-gex-mm10-2020-A/fasta/genome.fa"},
+  human: {star: "/path/to/star-GRCh38-2020-A", gtf: "/path/to/refdata-gex-GRCh38-2020-A/genes/genes.gtf",
+          fasta: "/path/to/refdata-gex-GRCh38-2020-A/fasta/genome.fa"},
+  other: {star: "/path/to/star-index", gtf: "/path/to/genes.gtf", fasta: "/path/to/genome.fa"}
+};
+const ACC = /^(PRJNA\d+|GSE\d+|\d+)$/i;
+
+function ids() {
+  return $("ids").value.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
+}
+function aliases() {
+  return $("alias").value.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
+}
+function q(s) {
+  if (s.startsWith("~/")) return "~/" + q(s.slice(2));
+  return /^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : "'" + s.replace(/'/g, "'\\''") + "'";
+}
+function hostPath(s) {
+  if (s.startsWith("/")) return q(s);
+  if (s.startsWith("~/")) return '"$HOME"/' + q(s.slice(2));
+  return '"$PWD"/' + q(s);
+}
+function splitPath(s) {
+  const t = s.length > 1 ? s.replace(/\/+$/, "") : s;
+  const i = t.lastIndexOf("/");
+  if (i < 0) return [".", t];
+  return [i === 0 ? "/" : t.slice(0, i), t.slice(i + 1)];
+}
+function hostDir(s) {
+  return s === "~" ? '"$HOME"' : hostPath(s);
+}
+function block(lines) {
+  return lines.map((l, i) => (i ? "  " : "") + l + (i < lines.length - 1 ? " \\" : "")).join("\n");
+}
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+}
+
+function commonArgs(dirs) {
+  const a = ["--ids " + ids().map(q).join(" "), "--platform auto"];
+  const al = aliases();
+  if (al.length) a.push("--sample-alias " + q(al.join(",")));
+  a.push("--filereport-dir " + q(dirs.filereport), "--download-script-outputdir " + q(dirs.script),
+         "--temporary-sra-download-dir " + q(dirs.sra), "--final-file-dir " + q(dirs.raw),
+         "--mapper-output-dir " + q(dirs.mapper), "--star-index " + q(dirs.star), "--genes-gtf " + q(dirs.gtf));
+  if ($("tenx").checked) a.push("--cellranger-chemistry-defs " + q(dirs.chem), "--cellranger-barcodes-dir " + q(dirs.bcdir));
+  a.push("--threads " + Math.max(1, +$("threads").value || 1), "--max-workers " + Math.max(1, +$("dl").value || 1),
+         "--parallel " + Math.max(1, +$("dl").value || 1), "--run-mapper-parallel " + Math.max(1, +$("mp").value || 1));
+  return a;
+}
+
+function render() {
+  const out = [];
+  const bad = ids().filter(x => !ACC.test(x));
+  if (!ids().length) out.push('<p class="err">Enter at least one accession.</p>');
+  if (bad.length) out.push('<p class="err">Not an NCBI BioProject (PRJNA) or GEO Series (GSE) accession: ' + esc(bad.join(", ")) + '</p>');
+  const badAl = aliases().filter(x => !/^GSM\d+$/i.test(x));
+  if (badAl.length) out.push('<p class="err">Not a GEO Sample accession: ' + esc(badAl.join(", ")) + '</p>');
+  const docker = $("env").value === "docker";
+  const w = ($("work").value || "work").replace(/\/+$/, "");
+  const local = {filereport: w + "/filereport", script: w + "/download_script", sra: w + "/sra_tmp", raw: w + "/raw",
+                 mapper: w + "/mapper", star: $("star").value, gtf: $("gtf").value, chem: $("chem").value,
+                 bcdir: $("bcdir").value, fasta: $("fasta").value};
+  const inC = {filereport: "/data/filereport", script: "/data/download_script", sra: "/data/sra_tmp", raw: "/data/raw",
+               mapper: "/data/mapper", star: "/ref/star_index", gtf: "/ref/genes.gtf", chem: "/cellranger/chemistry_defs.json",
+               bcdir: "/cellranger/barcodes", fasta: "/ref/genome.fa"};
+  const dirs = docker ? inC : local;
+  const steps = [];
+  const [starParent, starName] = splitPath(local.star);
+  if ($("build").checked) {
+    const b = ["uniscflow --mode build-star-index", "--star-index " + q(docker ? "/ref/star_parent/" + starName : dirs.star), "--genome-fasta " + q(dirs.fasta),
+               "--genes-gtf " + q(dirs.gtf), "--threads " + Math.max(1, +$("threads").value || 1)];
+    steps.push(["Build the STAR index (once)", "Builds and validates the index from the genome FASTA and the GTF." +
+                (docker ? " Create the directory that will hold the index first; it is mounted read-write because the build also writes a lock and a temporary copy there." : ""), b]);
+  }
+  const common = commonArgs(dirs);
+  steps.push(["Check the setup", "Checks the required commands, resources and paths with the settings of the full run.",
+              ["uniscflow --mode check"].concat(common)]);
+  const all = ["uniscflow --mode all"].concat(common);
+  if ($("web").checked) all.push("--write-web-summary");
+  steps.push(["Run", "Retrieves and checks the reads, infers the platform and read roles, and maps eligible samples, or stops and names the next step.", all]);
+  steps.forEach(([title, text, lines], i) => {
+    let cmd;
+    if (docker) {
+      const mounts = ["docker run --rm -it", '--user "$(id -u):$(id -g)"', "-e HOME=/tmp",
+        "-v " + hostPath(w) + ":/data"];
+      const building = lines[0].includes("build-star-index");
+      mounts.push(building ? "-v " + hostDir(starParent) + ":/ref/star_parent" : "-v " + hostPath(local.star) + ":/ref/star_index:ro",
+                  "-v " + hostPath(local.gtf) + ":/ref/genes.gtf:ro");
+      if (building) mounts.push("-v " + hostPath(local.fasta) + ":/ref/genome.fa:ro");
+      if ($("tenx").checked && !building)
+        mounts.push("-v " + hostPath(local.chem) + ":/cellranger/chemistry_defs.json:ro", "-v " + hostPath(local.bcdir) + ":/cellranger/barcodes:ro");
+      mounts.push("uniscflow:latest");
+      cmd = block(mounts.concat([lines[0].replace(/^uniscflow /, "")]).concat(lines.slice(1)));
+    } else {
+      cmd = block(lines);
+    }
+    out.push('<div class="step"><h3>' + (i + 1) + ". " + esc(title) + '</h3><p>' + esc(text) + '</p><pre><button class="copy" type="button">Copy</button><code>' + esc(cmd) + '</code></pre></div>');
+  });
+  if (docker) out.push('<p class="hint">Build the image first with <code>bash docker/build_current_image.sh</code> from the repository checkout.</p>');
+  $("out").innerHTML = out.join("");
+  document.querySelectorAll("#out .copy").forEach(b => b.addEventListener("click", () => {
+    const t = b.nextElementSibling.textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => {
+      b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1200);
+    }).catch(() => { b.textContent = "Select and copy"; });
+  }));
+}
+
+function bytes(n) {
+  if (!n) return "–";
+  const u = ["B", "KB", "MB", "GB", "TB"]; let i = 0;
+  while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; }
+  return n.toFixed(n >= 100 || i === 0 ? 0 : 1) + " " + u[i];
+}
+function sumField(v) {
+  return String(v || "").split(";").map(Number).filter(x => x > 0).reduce((a, b) => a + b, 0);
+}
+async function toProject(acc) {
+  if (/^GSE\d+$/i.test(acc)) {
+    const s = await fetch("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=gds&retmode=json&term=" +
+                          encodeURIComponent(acc + "[ACCN] AND gse[ETYP]")).then(r => r.json());
+    const id = (s.esearchresult.idlist || [])[0];
+    if (!id) throw new Error(acc + ": not found in GEO");
+    const m = await fetch("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=gds&retmode=json&id=" + id).then(r => r.json());
+    const bp = m.result[id].bioproject;
+    if (!bp) throw new Error(acc + ": no BioProject in the GEO record");
+    return bp;
+  }
+  return /^\d+$/.test(acc) ? "PRJNA" + acc : acc.toUpperCase();
+}
+async function lookup() {
+  const box = $("lookupOut");
+  box.innerHTML = '<p class="hint">Looking up…</p>';
+  const parts = [];
+  for (const acc of ids()) {
+    try {
+      const prj = await toProject(acc);
+      const fields = "run_accession,sample_alias,scientific_name,library_layout,read_count,fastq_bytes,submitted_bytes,submitted_format";
+      const txt = await fetch("https://www.ebi.ac.uk/ena/portal/api/filereport?result=read_run&format=tsv&fields=" + fields +
+                              "&accession=" + encodeURIComponent(prj)).then(r => { if (!r.ok) throw new Error(acc + ": ENA returned " + r.status); return r.text(); });
+      const lines = txt.trim().split("\n"); const head = lines.shift().split("\t");
+      const rows = lines.filter(Boolean).map(l => Object.fromEntries(l.split("\t").map((v, i) => [head[i], v])));
+      if (!rows.length) { parts.push('<p class="err">' + esc(acc) + ' (' + esc(prj) + '): no public runs in ENA.</p>'); continue; }
+      const by = new Map();
+      for (const r of rows) {
+        const k = r.sample_alias || "(no sample alias)";
+        const e = by.get(k) || {runs: 0, reads: 0, fq: 0, sub: 0, org: new Set(), fmt: new Set()};
+        e.runs++; e.reads += +r.read_count || 0; e.fq += sumField(r.fastq_bytes); e.sub += sumField(r.submitted_bytes);
+        if (r.scientific_name) e.org.add(r.scientific_name);
+        if (r.submitted_format) r.submitted_format.split(";").forEach(f => f && e.fmt.add(f));
+        by.set(k, e);
+      }
+      const orgs = new Set(rows.map(r => r.scientific_name).filter(Boolean));
+      const totFq = rows.reduce((a, r) => a + sumField(r.fastq_bytes), 0);
+      const totSub = rows.reduce((a, r) => a + sumField(r.submitted_bytes), 0);
+      let t = '<p><b>' + esc(acc) + '</b>' + (prj !== acc.toUpperCase() ? ' → ' + esc(prj) : '') + ': ' + by.size + ' samples, ' +
+              rows.length + ' runs; ' + esc([...orgs].join(", ")) + '; FASTQ in ENA ' + bytes(totFq) +
+              (totSub ? ', submitted files ' + bytes(totSub) : '') + '.</p>';
+      t += '<table><tr><th></th><th>Sample</th><th>Organism</th><th class="num">Runs</th><th class="num">Reads</th><th class="num">FASTQ</th><th>Submitted</th></tr>';
+      for (const [k, e] of [...by.entries()].sort()) {
+        const ok = /^GSM\d+$/i.test(k);
+        t += '<tr><td>' + (ok ? '<input type="checkbox" class="gsm" value="' + esc(k) + '"' + (aliases().includes(k) ? " checked" : "") + '>' : '') +
+             '</td><td>' + esc(k) + '</td><td>' + esc([...e.org].join(", ")) + '</td><td class="num">' + e.runs + '</td><td class="num">' +
+             e.reads.toLocaleString("en-US") + '</td><td class="num">' + bytes(e.fq) + '</td><td>' + esc([...e.fmt].join(", ")) +
+             (e.sub ? ' ' + bytes(e.sub) : '') + '</td></tr>';
+      }
+      t += '</table>';
+      parts.push(t);
+      if (orgs.size === 1) {
+        const o = [...orgs][0];
+        const sp = o === "Mus musculus" ? "mouse" : o === "Homo sapiens" ? "human" : "other";
+        if ($("species").value !== sp) { $("species").value = sp; setSpecies(); }
+      }
+    } catch (e) {
+      parts.push('<p class="err">' + esc(e.message || String(e)) + '</p>');
+    }
+  }
+  parts.push('<p class="hint">Tick samples to restrict the run to them. These are archive records; UniScFlow decides the platform and the route from the reads.</p>');
+  box.innerHTML = parts.join("");
+  box.querySelectorAll(".gsm").forEach(c => c.addEventListener("change", () => {
+    $("alias").value = [...box.querySelectorAll(".gsm:checked")].map(x => x.value).join(",");
+    render();
+  }));
+}
+function setSpecies() {
+  const d = DEFAULTS[$("species").value];
+  $("star").value = d.star; $("gtf").value = d.gtf; $("fasta").value = d.fasta;
+  render();
+}
+$("species").addEventListener("change", setSpecies);
+$("build").addEventListener("change", () => { $("buildBox").style.display = $("build").checked ? "" : "none"; render(); });
+$("tenx").addEventListener("change", () => { $("tenxBox").style.display = $("tenx").checked ? "" : "none"; render(); });
+$("lookup").addEventListener("click", lookup);
+document.querySelectorAll("input,select,textarea").forEach(el => el.addEventListener("input", render));
+render();
+</script>
+</body>
+</html>

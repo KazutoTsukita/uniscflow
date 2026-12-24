@@ -1,0 +1,120 @@
+# Example configuration for platform-aware public scRNA-seq reprocessing.
+# Copy this file, edit the values, then run:
+#   uniscflow --mode check --config my_project.toml
+#   uniscflow --mode all --config my_project.toml
+
+[project]
+# NCBI BioProject or GEO Series accessions, or pass --ids on the command line.
+# ids = ["804521"]  # PRJNA804521; PRJNA may be omitted
+ids = []
+
+# Optional ENA filereport filters. Leave this section empty to process every sample
+# in the project. Accession fields use case-insensitive exact matching; free-text
+# fields use case-insensitive fixed-string matching. Separate keys are combined
+# with AND, while comma-separated values within one key are combined with OR:
+#   sample_alias = "GSM1,GSM2"
+[project.filters]
+
+[paths]
+# Directory holding the helper scripts called by UniScFlow.
+# Keep this as "tools/legacy" unless you intentionally replace the bundled scripts.
+codedir = "tools/legacy"
+filereport_dir = "work/filereport"
+download_script_outputdir = "work/download_script"
+temporary_sra_download_dir = "work/SRR_download_temporary"
+final_file_dir = "work/raw"
+
+[download]
+max_workers = 2
+parallel = 2
+# Platform inference. Use "auto" to reconcile metadata and FASTQ evidence.
+# If both agree, UniScFlow proceeds. If they conflict, mapping stops unless
+# force_platform is set explicitly.
+platform = "auto"
+# Submitted BAM/alignment-derived records are detected and rescued by default.
+# Set this to false only if you intentionally want ordinary SRA/fasterq handling.
+resolve_bam = true
+# Wall-clock limit (hours) for the final NCBI SDL source-file download of one
+# project. Partial files are kept and resumed on the next run. Default: 48.
+# sdl_stage_timeout_hours = 48
+# HTTP range connections per run for SRA archives from the AWS Open Data
+# mirror. Default: 1 (one wget stream). For example, 8 splits each archive.
+# sra_connections = 8
+# SRA archives downloaded at the same time. Default: parallel.
+# download_jobs = 4
+# Take a run from ENA FASTQ files when they hold every read and base of the SRA run.
+# prefer_ena_fastq = true
+# Threads for fasterq-dump and pigz, and the pigz level. Defaults: parallel, parallel, 6.
+# fasterq_threads = 2
+# compress_threads = 16
+# compress_level = 6
+# Fast directory for fasterq-dump, used for a run when its expected FASTQ fits,
+# and the space (GB) conversions may use there; on Slurm keep it below job memory.
+# fasterq_workdir = "/dev/shm"
+# fasterq_workdir_gb = 100
+# Run only part of the download: "fetch" (download the SRA archives) or
+# "convert" (fasterq-dump, compress and validate them). Default: "all".
+# download_stage = "all"
+# force_platform = "10x"
+# Set only when your network requires an FTP proxy.
+# ftp_proxy = "proxy.example.org:8080"
+
+[metadata]
+# UniScFlow samples the first 3 unique GSM accessions from the ENA filereport,
+# caches GEO SOFT records, and uses Series/Sample metadata for platform inference.
+geo_soft_max_samples = 3
+# geo_soft_dir = "work/filereport/geo_soft"
+
+[read_structure]
+# fasterq-dump output suffixes. For many 10x public SRA datasets:
+#   index1=1, read1=2, read2=3
+# Used only with a fixed download.platform when read roles are not inferred (see --auto-read-structure).
+index1 = "1"
+index2 = "NULL"
+read1 = "2"
+read2 = "3"
+# With download.platform = "generic_droplet_umi", all seven values below are
+# required and are never inferred automatically. Coordinates are one-based.
+# generic_cell_barcode_read = "R1"
+# generic_cell_barcode_start = 1
+# generic_cell_barcode_length = 12
+# generic_umi_read = "R1"
+# generic_umi_start = 13
+# generic_umi_length = 8
+# generic_cdna_read = "R2"
+
+[mapping]
+# STARsolo is the default mapping engine. Cell Ranger is optional.
+engine = "starsolo"
+enabled = true
+localcores = 8
+localmem = 128
+parallel = 1
+# Strict by default: any failed sample mapper makes the project command fail.
+# Set true only for exploratory screening, never for final matrices.
+allow_partial_success = false
+
+# Cell Ranger-only settings, used only with engine = "cellranger".
+# container = "cellranger_container"
+# transcriptome = "/path/to/cellranger_workspace/ref/refdata-gex-mm10-2020-A"
+# dir_in_container = "/path/to/cellranger_workspace/raw"
+# file_dir_in_host = "work/raw"
+# dir_in_host = "work/cellranger_work"
+# download_source = "SRR"
+# no_bam = true
+# include_introns = "true"
+# allow_partial_success = false
+
+[prepare]
+target = "auto"
+mapper_output_dir = "work/mapper_ready"
+profiles_dir = "profiles/platforms"
+threads = 8
+# Skip the second full read of FASTQ pairs the download step already read to the end.
+# fastq_prevalidated = true
+# STAR-based mapping requires both an index and the matching GTF.
+# star_index = "/path/to/star_index"
+# genome_fasta = "/path/to/genome.fa"
+# genes_gtf = "/path/to/genes.gtf"
+# sjdb_overhang = 99
+# salmon_index = "/path/to/salmon_index"

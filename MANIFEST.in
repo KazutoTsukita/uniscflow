@@ -1,0 +1,16 @@
+include README.md
+include README.ja.md
+include LICENSE
+include THIRD_PARTY_NOTICES.md
+include environment.yml
+include CITATION.cff
+include .zenodo.json
+include RELEASE_NOTES.md
+include Dockerfile
+include .dockerignore
+recursive-include config *.toml
+recursive-include profiles/platforms *.json
+recursive-include tools/legacy *.py *.R *.sh
+recursive-include bin *
+recursive-include docker *
+recursive-include docs *.md *.sh *.tsv *.png *.svg *.html

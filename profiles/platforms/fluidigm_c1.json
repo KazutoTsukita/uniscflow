@@ -1,0 +1,40 @@
+{
+  "name": "fluidigm_c1",
+  "display_name": "Fluidigm C1",
+  "family": "plate_full_length",
+  "description": "Fluidigm C1 plate/full-length single-cell RNA-seq. Public records often represent individual captured cells or wells and require sample-level review before biological-sample interpretation.",
+  "cell_barcode_read": "none",
+  "umi_read": "none",
+  "cell_identity": "sample_or_manifest",
+  "whitelist_policy": "none",
+  "supported_targets": [
+    "manual_review",
+    "star_featurecounts"
+  ],
+  "default_target": "manual_review",
+  "requires_manifest_review": true,
+  "notes": "UniScFlow recognizes Fluidigm C1 metadata and long full-length FASTQs, downloads and organizes the data, then halts. Once each GSM is confirmed as one full-length cell, rerun with --force-platform smartseq2 (one cell per run: also a --sample-map-tsv listing every selected GSM, with cell_unit=run).",
+  "external_targets": [
+    "custom"
+  ],
+  "halt_guidance": {
+    "blocker": "Fluidigm C1 deposits can encode individual cells/wells as GSMs or runs and may use full-length, UMI, or custom protocols; biological-sample grouping cannot be assumed safely.",
+    "required_inputs": [
+      "Cell/well-to-biological-sample map and confirmation of the C1 protocol/application",
+      "Read pairing, strandedness, and confirmation that no custom barcode/UMI parsing is required"
+    ],
+    "next_steps": [
+      "Determine whether each GSM/run is a cell, well, or biological sample and recover the plate/chip map.",
+      "Confirm that the library is full-length cDNA without unresolved cell-barcode or UMI processing.",
+      "If each GSM is one cell of a full-length non-UMI library, rerun with --force-platform smartseq2 --mode all: UniScFlow then maps each cell with STAR + featureCounts and writes one column per GSM, its runs combined. If each run is one cell, also give a --sample-map-tsv that lists every selected GSM, with cell_unit=run for those GSMs, as described under Sample Map TSV in the README; that route maps with STARsolo SmartSeq, one matrix per sample_id. Otherwise use the study-specific pipeline."
+    ],
+    "recommended_workflows": [
+      {
+        "name": "UniScFlow Smart-seq2 route (--force-platform smartseq2)",
+        "role": "Full-length non-UMI C1 libraries with one cell per GSM (or per run declared with cell_unit=run), after cell/well and read-layout review"
+      }
+    ],
+    "resume_mode": "manual_review_then_uniscflow",
+    "resume": "After confirming one full-length non-UMI cell per GSM, rerun with --force-platform smartseq2 --mode all (one cell per run: also a --sample-map-tsv listing every selected GSM, with cell_unit=run); the forced run clears this halt."
+  }
+}
